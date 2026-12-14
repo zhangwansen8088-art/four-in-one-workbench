@@ -3074,7 +3074,7 @@ html[data-theme="dark"] .gtb-toast-action:hover,
 .fi-wb-council-frame {
   width: 100%;
   max-width: 760px;
-  height: clamp(210px, 26vh, 270px);
+  height: clamp(340px, 46vh, 480px);
   min-height: 0;
   margin-inline: auto;
   overflow: hidden;
@@ -3149,11 +3149,11 @@ html[data-theme="dark"] .gtb-toast-action:hover,
 
 @media (max-height: 760px) {
   .fi-wb-council-frame {
-    height: 220px;
+    height: clamp(300px, 44vh, 360px);
   }
 
   .fi-wb-board {
-    min-height: 280px;
+    min-height: 420px;
   }
 }
 
@@ -3216,7 +3216,7 @@ body[data-ds-dark-theme] .fi-wb-shell,
   }
 
   .fi-wb-council-frame {
-    height: 300px;
+    height: clamp(360px, 48vh, 470px);
   }
 }
 
@@ -3266,5 +3266,43 @@ body[data-ds-dark-theme] .fi-wb-shell,
 @media (max-width: 560px) {
   .fi-wb-action-row {
     justify-content: flex-start;
+  }
+}
+
+
+/* 0.9.3 — larger council canvas and in-panel expansion */
+.fi-wb-council {
+  scroll-margin-top: 8px;
+}
+
+.fi-wb-shell.is-council-expanded .fi-wb-council {
+  min-height: calc(100vh - 50px);
+  min-height: calc(100dvh - 50px);
+}
+
+.fi-wb-shell.is-council-expanded .fi-wb-council-frame {
+  max-width: 1120px;
+  height: calc(100vh - 185px);
+  height: calc(100dvh - 185px);
+  min-height: 620px;
+  max-height: none;
+}
+
+@media (max-height: 760px) {
+  .fi-wb-shell.is-council-expanded .fi-wb-council {
+    min-height: calc(100vh - 40px);
+    min-height: calc(100dvh - 40px);
+  }
+
+  .fi-wb-shell.is-council-expanded .fi-wb-council-frame {
+    height: calc(100vh - 165px);
+    height: calc(100dvh - 165px);
+    min-height: 440px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-wb-council {
+    scroll-behavior: auto;
   }
 }

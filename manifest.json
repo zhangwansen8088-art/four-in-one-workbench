@@ -5,14 +5,14 @@
     "en": "Four-in-One Workbench",
     "zh-CN": "四合一工作台"
   },
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": {
     "en": "A task-centric CodexHost workflow that connects Prompt++, The Althing, Context Insights and the Group Task Board on one page.",
     "zh-CN": "以任务为中心的 CodexHost 工作台，把 Prompt++、议事厅、上下文洞察和群聊任务看板接到同一条任务链上。"
   },
   "details": {
-    "en": "## Current release\n\n`0.9.2` connects the three workbench layers into working data flows.\n\n- Usage → Prompt++: the top usage summary is injected into a local Prompt++ preview; no model is called.\n- Usage → Althing: the same summary is prefilled into the middle council topic; submission still requires confirmation.\n- Task → Council → Record: task-initiated councils now arm a record link with task/session/usage context, so a completed report can be written back automatically.\n- Council → Task: the latest completed report (or the current linked report) can create a task card containing `topicId` and the report conclusion, with duplicate protection.\n- Prompt++ → Task: a local Prompt++ preview can be appended to the current task description.\n- Existing Althing engines, board backend and data contracts are unchanged.",
-    "zh-CN": "## 当前版本\n\n`0.9.2` 把工作台三层接成可用的数据链。\n\n- 用量 → Prompt++：顶部用量摘要注入 Prompt++ 本地预览，不调用模型。\n- 用量 → 议事厅：同一份摘要预填进中部议事厅议题，仍需本人确认后才提交。\n- 任务 → 议会 → 记录：任务发起的议会会登记任务、会话和用量关联，报告完成后可自动写回任务记录。\n- 议会 → 任务：当前关联或最新完成报告可创建带 `topicId` 与结论摘要的任务卡，并防止重复创建。\n- Prompt++ → 任务：本地预览内容可回填到当前任务说明。\n- 议事厅引擎、任务板后端与数据契约不变。"
+    "en": "## Current release\n\n`0.9.3` gives the embedded Althing more room.\n\n- The council canvas defaults to roughly half of the Host panel height and keeps its own scrolling content.\n- Added “Expand / Restore”: expanded mode uses nearly the full panel height and wider content, while the task board remains below in the workbench scroll flow.\n- The existing “Collapse / Expand” control remains.\n- Usage and task-board layouts are unchanged.\n- Only the workbench shell layout changed; the native Althing renderer and task-board logic are untouched.",
+    "zh-CN": "## 当前版本\n\n`0.9.3` 放大嵌入的议事厅区域。\n\n- 议事厅默认高度提升到宿主面板高度的一半左右，内容在自己的区域内滚动。\n- 新增「放大 / 还原」：放大后议事厅接近占满整个面板高度并加宽，任务板仍在工作台下方可滚动到达。\n- 原有「收起 / 展开」继续保留。\n- 顶部用量和任务板布局不变。\n- 只调整工作台壳层高度与布局；议事厅原生 render 和看板逻辑未改。"
   },
   "categories": [
     "workflow",

@@ -354,11 +354,15 @@ export function activateCombinedWorkbench(api, options = {}) {
       const councilConvertTask = element(doc, "button", "fi-wb-quiet-button", "结论转任务");
       councilConvertTask.type = "button";
       councilConvertTask.setAttribute("aria-label", "把当前议事厅最终报告摘要创建为任务卡");
+      const councilExpand = element(doc, "button", "fi-wb-quiet-button", "放大");
+      councilExpand.type = "button";
+      councilExpand.setAttribute("aria-expanded", "false");
+      councilExpand.setAttribute("aria-controls", `fi-wb-council-${uid}`);
       const councilToggle = element(doc, "button", "fi-wb-quiet-button", "收起");
       councilToggle.type = "button";
       councilToggle.setAttribute("aria-expanded", "true");
       councilToggle.setAttribute("aria-controls", `fi-wb-council-${uid}`);
-      councilActions.append(councilConvertTask, councilToggle);
+      councilActions.append(councilConvertTask, councilExpand, councilToggle);
       councilHead.append(councilHeading, councilActions);
       const councilContextLine = element(doc, "p", "fi-wb-context-line", "可直接在下方发起会议，或从任务详情带入议题。");
       const councilActionStatus = element(doc, "p", "fi-wb-status fi-wb-action-status", "报告完成后可把结论转为任务卡。");
@@ -676,10 +680,30 @@ export function activateCombinedWorkbench(api, options = {}) {
       let councilAbort = null;
       let councilCleanup = null;
       let councilCollapsed = false;
+      let councilExpanded = false;
       let lastCouncilContextKey = "";
+
+      function setCouncilExpanded(next) {
+        councilExpanded = Boolean(next);
+        if (councilExpanded) {
+          councilCollapsed = false;
+          councilSection.classList.remove("is-collapsed");
+          councilToggle.textContent = "收起";
+          councilToggle.setAttribute("aria-expanded", "true");
+        }
+        shell.classList.toggle("is-council-expanded", councilExpanded);
+        councilExpand.textContent = councilExpanded ? "还原" : "放大";
+        councilExpand.setAttribute("aria-expanded", councilExpanded ? "true" : "false");
+      }
 
       function setCouncilCollapsed(next) {
         councilCollapsed = Boolean(next);
+        if (councilCollapsed && councilExpanded) {
+          councilExpanded = false;
+          shell.classList.remove("is-council-expanded");
+          councilExpand.textContent = "放大";
+          councilExpand.setAttribute("aria-expanded", "false");
+        }
         councilSection.classList.toggle("is-collapsed", councilCollapsed);
         councilToggle.textContent = councilCollapsed ? "展开" : "收起";
         councilToggle.setAttribute("aria-expanded", councilCollapsed ? "false" : "true");
@@ -760,6 +784,12 @@ export function activateCombinedWorkbench(api, options = {}) {
         const topicId = topicIdFromParams(next);
         if (topicId) councilTopicId = topicId;
         updateCouncilContext();
+      }, { signal: context.signal });
+      councilExpand.addEventListener("click", () => {
+        setCouncilExpanded(!councilExpanded);
+        if (councilExpanded) {
+          requestAnimationFrame(() => councilSection.scrollIntoView({ block: "start", behavior: "smooth" }));
+        }
       }, { signal: context.signal });
       councilToggle.addEventListener("click", () => setCouncilCollapsed(!councilCollapsed), { signal: context.signal });
       const stopParams = typeof context.onParamsChange === "function"

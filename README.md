@@ -1,6 +1,14 @@
 # 四合一工作台 / Four-in-One Workbench
 
-CodexHost `manifestVersion: 2` 插件的 `0.9.2` 版本。右侧栏仍是一个**四合一工作台**，本轮把用量、议事厅、任务板和 Prompt++ 接成真实数据链。
+CodexHost `manifestVersion: 2` 插件的 `0.9.3` 版本。右侧栏仍是一个**四合一工作台**，本次只扩大嵌入议事厅的可见高度并加入放大模式。
+
+## 0.9.3 议事厅高度
+
+- 议事厅画布默认高度约为面板高度 50%，内部保持自己的滚动。
+- 议事厅 header 新增「放大 / 还原」；放大时接近占满整个面板高度，并将内容宽度上限从 760px 放宽到 1120px。
+- 放大状态下任务板仍在下方，整个工作台可继续向下滚动。
+- 原有「收起 / 展开」保留；收起时同时退出放大模式。
+- 只改 `web/workbench-shell.mjs` 与 `web/style.css` 的壳层布局，不动议事厅原生 render、任务板和后端。
 
 ## 0.9.2 三条数据链
 
@@ -165,7 +173,7 @@ Classic Desktop 扩展的官方槽位只有 `sidebar.thread-layout`、`sidebar.t
 node tools/build.mjs
 ```
 
-产物写到包外的 `../dist/four-in-one-workbench-0.9.2.zip`。Desktop 从「设置 → 插件」导入，Web 从「插件」工作区导入并启用；开发期可用 localDir，但不要把 `dist/` 放进包目录。
+产物写到包外的 `../dist/four-in-one-workbench-0.9.3.zip`。Desktop 从「设置 → 插件」导入，Web 从「插件」工作区导入并启用；开发期可用 localDir，但不要把 `dist/` 放进包目录。
 
 ## 当前边界
 
