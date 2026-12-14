@@ -1,0 +1,284 @@
+{
+  "manifestVersion": 2,
+  "id": "the-althing",
+  "version": "1.8.2",
+  "name": {
+    "en": "The Althing",
+    "zh-CN": "议事厅"
+  },
+  "description": {
+    "en": "Convene multi-agent research councils and facilitator-led brainstorming workshops in CodexHost.",
+    "zh-CN": "在 CodexHost 中召集多智能体研究议会与主持人全权主导的头脑风暴工作坊。"
+  },
+  "details": {
+    "en": "### Inside the council\n\n- **NEW · Facilitator-led Brainstorming Workshop** (`/althing --brainstorm` or Hub **Brainstorm** button): Set your topic once and let the **Brainstorming Facilitator** drive the entire 4-stage flow — **1. Framing & HMW Discovery -> 2. Divergent Ideation & Yes-and Mashup -> 3. Clustering & Impact × Effort Matrix -> 4. Stress-Testing & Action Blueprint** — with 6 optional creative branches (**SCAMPER**, **Six Thinking Hats**, **Reverse & Pre-Mortem**, **Cross-Domain Analogy & First Principles**, **10x Moonshots**, **48h Validation Sprint**, auto-selected by the Facilitator or toggled via chips/flags). Each stage publishes its own structured Stage Summary & Report, culminating in a Master Brainstorming Blueprint.\n- **Full-topic `/althing` & Althing Mode**: Type your full topic first and append `/althing` (or start with `/althing <topic>`) in Desktop or Web chat to enter **Althing Mode** with your brief carried in. Launch immediately with **One-Click Convene** using smart-allocated CodexHost experts, or click **Configure members** right on the same screen.\n- **Full-council auto-advance & persistent 1+N thread reuse** (`full_council` mode by default, pause/resume anytime): automatically drives planning, multi-round discussion, synthesis, stage/agenda reports, and final output while reusing 1 main council thread + 1 persistent child thread per expert seat across all stages and rounds (default-read, automatic fallback naming).\n- **Resilient orchestration & clean reporting**: collision-free ID minting across topics, `thinkingOptionsScope: \"activeModel\"` with automatic HTTP 400 Auto fallback, live seat-swap Retry, waive-seat continuation, collapsible resolved-error audit drawer, and inline Final reports with CSP-safe Markdown, CJK bold, tables, and Mermaid SVG diagrams.",
+    "zh-CN": "### 在议事厅中\n\n- **全新 · 头脑风暴会议进程（主持人全权接管）**（`/althing --brainstorm` 或议题广场 **头脑风暴** 按钮）：设定主题后，由**头脑风暴主持人**自动接管完整四阶段流程——**阶段 1 问题界定与 HMW 拆解 → 阶段 2 发散共创与“Yes, and…”灵感碰撞 → 阶段 3 亲和聚类与影响力×投入度矩阵 → 阶段 4 事前验尸压测与行动蓝图**——内置 6 大可选创意分支（**SCAMPER 创意变形**、**六顶思考帽**、**逆向破局与事前验尸**、**跨界类比与第一性原理**、**十倍跃迁与极端约束**、**原型验证与 48h 实验**，默认由主持人按主题智能挑选 1–2 个，也可手动点选或用命令参数指定）。每个阶段自动沉淀独立的阶段结论与阶段报告，最终汇总为一份完整的总输出蓝图。\n- **全文 `/althing` 与议事厅模式**：在桌面或网页聊天框先输入完整议题再加 `/althing`（或直接输入 `/althing <议题>`），即可携带全文进入 **议事厅模式**；可直接 **一键开启会议**，也可在同一界面点击 **独立配置成员** 精细调整席位、主持人、协议与创意分支。\n- **全流程自动推进与持久化单线程复用**（默认 `full_council` 托管模式，支持随时暂停/恢复）：跨全部阶段与多轮次复用「1 条主持主对话 + 每位专家 1 条子对话」，默认保持已读并自动补全无名子对话标题。\n- **高可靠容错调度与清爽报告视图**：跨议题防冲突 ID 生成、严格遵循 `thinkingOptionsScope: \"activeModel\"` 与 HTTP 400 自动降级重试、更换专家后重试即时生效、支持豁免失败席位、历史报错自动折叠追溯，以及支持中文加粗、表格与 CSP 安全 Mermaid SVG 图表的页内总报告渲染。"
+  },
+  "author": "mythezone",
+  "categories": ["workflow", "tools"],
+  "settingsSchema": [
+    {
+      "key": "autoStartCouncil",
+      "type": "boolean",
+      "label": {
+        "en": "Auto-advance council after AI planning",
+        "zh-CN": "AI 规划议程后自动推进议会"
+      },
+      "default": true
+    },
+    {
+      "key": "autoCouncilMode",
+      "type": "select",
+      "label": {
+        "en": "Council auto-advance mode",
+        "zh-CN": "议会全流程托管模式"
+      },
+      "default": "full_council",
+      "options": [
+        {
+          "value": "full_council",
+          "label": {
+            "en": "Full council (through final report)",
+            "zh-CN": "全流程托管（自动推进至终稿报告）"
+          }
+        },
+        {
+          "value": "opening_only",
+          "label": {
+            "en": "Opening round only",
+            "zh-CN": "仅自动派发首轮讨论"
+          }
+        },
+        {
+          "value": "off",
+          "label": {
+            "en": "Manual (plan only)",
+            "zh-CN": "手动推进（仅规划议程）"
+          }
+        }
+      ]
+    },
+    {
+      "key": "excludedHarnesses",
+      "type": "string",
+      "label": {
+        "en": "Excluded harnesses for smart allocation (comma-separated)",
+        "zh-CN": "智能选席排除的 Harness（逗号分隔 ID）"
+      },
+      "placeholder": {
+        "en": "e.g. codebuddy, cursor-cli",
+        "zh-CN": "例如：codebuddy, cursor-cli"
+      },
+      "default": ""
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Interface language",
+        "zh-CN": "界面语言"
+      },
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "en": "Follow CodexHost",
+            "zh-CN": "跟随 CodexHost"
+          }
+        },
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "zh-CN": "英语"
+          }
+        },
+        {
+          "value": "zh-CN",
+          "label": {
+            "en": "Simplified Chinese · 简体中文",
+            "zh-CN": "简体中文"
+          }
+        },
+        {
+          "value": "zh-TW",
+          "label": {
+            "en": "Traditional Chinese · 繁體中文",
+            "zh-CN": "繁体中文"
+          }
+        },
+        {
+          "value": "ja",
+          "label": {
+            "en": "Japanese · 日本語",
+            "zh-CN": "日语 · 日本語"
+          }
+        },
+        {
+          "value": "ko",
+          "label": {
+            "en": "Korean · 한국어",
+            "zh-CN": "韩语 · 한국어"
+          }
+        }
+      ]
+    },
+    {
+      "key": "dataDir",
+      "type": "string",
+      "label": {
+        "en": "Local data directory (empty for Host default)",
+        "zh-CN": "本地数据目录（留空使用宿主默认位置）"
+      },
+      "default": ""
+    },
+    {
+      "key": "showProjectAlthingItems",
+      "type": "boolean",
+      "label": {
+        "en": "Show project councils in sidebar",
+        "zh-CN": "在侧栏项目下显示议会"
+      },
+      "default": true
+    },
+    {
+      "key": "sidebarEntryVisibility",
+      "type": "select",
+      "label": { "en": "Top-level Desktop sidebar entry", "zh-CN": "桌面侧栏顶部议事厅入口" },
+      "default": "always",
+      "options": [
+        { "value": "always", "label": { "en": "Always show (below New chat & Bot)", "zh-CN": "始终显示（新聊天和 Bot 下方）" } },
+        { "value": "active", "label": { "en": "Only during active councils", "zh-CN": "仅在有议题讨论时显示" } },
+        { "value": "hidden", "label": { "en": "Always hide", "zh-CN": "始终隐藏" } }
+      ]
+    },
+    {
+      "key": "defaultProtocol",
+      "type": "select",
+      "label": {
+        "en": "Default protocol",
+        "zh-CN": "默认议事协议"
+      },
+      "default": "council-standard",
+      "options": [
+        {
+          "value": "council-standard",
+          "label": {
+            "en": "Standard Council",
+            "zh-CN": "标准议会"
+          }
+        },
+        {
+          "value": "adversarial-debate",
+          "label": {
+            "en": "Adversarial Debate",
+            "zh-CN": "对抗辩论"
+          }
+        },
+        {
+          "value": "rapid-panel",
+          "label": {
+            "en": "Rapid Panel",
+            "zh-CN": "快速评议"
+          }
+        },
+        {
+          "value": "brainstorming",
+          "label": {
+            "en": "Brainstorming",
+            "zh-CN": "头脑风暴"
+          }
+        }
+      ]
+    },
+    {
+      "key": "defaultTheme",
+      "type": "select",
+      "label": {
+        "en": "Default theme",
+        "zh-CN": "默认主题"
+      },
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "en": "Automatic",
+            "zh-CN": "自动"
+          }
+        },
+        {
+          "value": "editorial-paper",
+          "label": {
+            "en": "Editorial Paper",
+            "zh-CN": "编辑纸页"
+          }
+        },
+        {
+          "value": "cool-slate",
+          "label": {
+            "en": "Cool Slate",
+            "zh-CN": "冷灰石板"
+          }
+        },
+        {
+          "value": "obsidian-night",
+          "label": {
+            "en": "Obsidian Night",
+            "zh-CN": "黑曜之夜"
+          }
+        }
+      ]
+    },
+    {
+      "key": "externalEndpoint",
+      "type": "string",
+      "label": {
+        "en": "Local API endpoint (empty to discover)",
+        "zh-CN": "本机 API 地址（留空自动发现）"
+      },
+      "default": ""
+    },
+    {
+      "key": "clientToken",
+      "type": "string",
+      "label": {
+        "en": "Client token (empty for local CLI credentials)",
+        "zh-CN": "客户端令牌（留空读取本地 CLI 凭据）"
+      },
+      "default": ""
+    }
+  ],
+  "page": {
+    "apiVersion": 1,
+    "entry": "page/index.mjs",
+    "title": {
+      "en": "The Althing",
+      "zh-CN": "议事厅"
+    },
+    "style": "page/style.css"
+  },
+  "web": {
+    "apiVersion": 1,
+    "entry": "web/index.mjs",
+    "style": "web/style.css"
+  },
+  "desktop": {
+    "apiVersion": 1,
+    "script": "desktop/index.js",
+    "style": "desktop/style.css"
+  },
+  "backend": {
+    "apiVersion": 1,
+    "entry": "backend/index.mjs"
+  },
+  "repository": "https://github.com/mythezone/codexhost-ext-the-althing",
+  "icon": "assets/icon.png",
+  "screenshots": [
+    "assets/screenshots/hub.webp",
+    "assets/screenshots/overview.webp",
+    "assets/screenshots/discussion.webp",
+    "assets/screenshots/report-reader.webp"
+  ]
+}

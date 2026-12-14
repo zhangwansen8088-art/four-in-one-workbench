@@ -1,0 +1,91 @@
+# Group Task Board (MCP) — CodexHost 群聊任务协同看板插件
+
+面向 [CodexHost](https://github.com/BytePioneer-AI/codex-host) 多 Agent 群聊（v0.37+ 含领队模式、共享群记忆、Slim `<codexhost_group>` 信封与右侧工作区栏）的独立统一 Host 扩展（`manifestVersion: 2`，支持 **Codex Desktop** 与 **CH Web**），零第三方依赖、零侵入主干代码。
+
+将多 Agent 群聊中的**过程流（消息时间线）**与**执行状态面（共享任务看板）**彻底解耦——显著降低人类审阅的信息密度占用，并通过标准本地 **MCP Server** 与官方本机群聊接口让人类和所有群成员 Agent 实时共享任务归属、串行依赖、阻塞卡点与交付产物。
+
+## 效果预览
+
+| 群聊右侧工作区栏原地任务看板 | 任务详情与 Markdown 预览 / 关联产物 | 跨端多群指挥台与 MCP 一键接入 |
+| --- | --- | --- |
+| ![群聊右侧栏任务看板](assets/screenshot-sidebar.png) | ![任务详情与产物](assets/screenshot-detail.png) | ![跨群指挥台与 MCP 接入](assets/screenshot-page.png) |
+
+## 核心特性（v1.3.1 视觉精修与交互无障碍升级 + 已完成产物内联预览 + 双协作模式）
+
+- **视觉工艺重构、交互连续性与无障碍体验升级（v1.3.1 新增）**：
+  - **视觉秩序与排版精修**：全面贯彻留白优先分组、零卡片套娃、极细描边、同心紧凑圆角（8/6/4px 体系）、克制单一强调色、同色明暗阶与三层明暗对比；统一使用语义状态小圆点配中性文字、等宽数字（`tabular-nums`）、基线对齐与标题平衡断行（`text-wrap: balance`），让右侧栏与跨群总览页视觉更利落。
+  - **交互连续性与容错反馈**：重绘期间自动保持列表/详情/预览器/总览页滚动位置不跳动；状态变更、接单认领与跨群快速完成/解除卡点均提供可**撤销（Undo）轻提示**；筛选无匹配任务时提供「查看全部任务」一键救援；所有写操作增加防重复提交与错误横幅提示，并修复成员对象缺少 `handle` 时的空值边界异常。
+  - **键盘快捷键、容器自适应与无障碍**：支持分层 `Escape`（依次关闭更多菜单并归还焦点 → 产物预览器返回上级/退出 → 取消改派 → 详情返回列表）、预览器 `←`/`→` 切换多产物、`Cmd/Ctrl + Enter` 快捷提交；引入 `@container` 窄栏自适应、`overscroll-behavior: contain`、统一 `:focus-visible` 焦点环、`aria-pressed`/`aria-current` 状态标记及 `prefers-reduced-motion` 降级支持。
+
+- **已完成界面交付产物直达与内置只读预览器（v1.3.0 新增）**：
+  - **卡片直达交付入口**：已完成任务卡片取消整体灰暗淡化，改为绿色语义左边框；卡片内直接展示带类型图标的**产物芯片**（最多 3 个 + `+N 项`）与绿色主按钮 **「查看产物」/「查看产物 (N)」**，切换到「已完成」筛选时同步呈现已完成任务数与交付产物总数统计横幅。
+  - **内置安全只读预览器（`artifact.preview` RPC）**：支持按群聊 `defaultCwd` 自动解析相对路径（兼容 `~/` 与 `file://`），支持 **Markdown（渲染/源码一键切换）、代码/纯文本（256 KiB 截断提示）、图片（点击原图/适应缩放）、音频/视频播放、目录浏览（逐级下钻与返回上层）、外部 HTTP(S) 链接**，以及缺失/超大（> 8 MiB）/二进制文件友好提示；SVG 按纯文本安全展示避免脚本执行风险。
+  - **详情页产物置顶高亮**：已完成/已取消任务的详情页自动将交付产物卡片置顶高亮，支持多产物标签页与分页器连续浏览。
+- **右侧栏整体视觉优化与跨群总览页一致体验（v1.3.0 新增）**：
+  - 顶部工具栏减负：将「复制协作规则」「复制简报」收拢进右上角 **「更多工具」** 下拉菜单（附说明文案，兼容 Shadow DOM 点击外部关闭），刷新按钮图标化；筛选胶囊补齐「待办」与「已完成」实时计数徽章；全面微调卡片层次、圆角轻阴影及浅色/深色主题对比度。
+
+- **双协作模式一键热切换（默认人工协作，按需开启自动派发）**：
+  - **默认人工协作模式（`autoDispatchOnIdle: false`）**：开箱保持传统轻量人工协作体验——后台自动派发器关闭、界面不展示多余的排队/自动派发控件、群共享记忆规范简洁轻量、MCP 仅暴露 **8 个核心工具**（`group_task_claim` 与 `group_task_dispatch` 默认隐藏并拒绝调用），完全不打扰日常人工编排节奏。
+  - **看板顶部一键开启重度自动派发协作**：在群聊右侧栏顶部与跨群指挥台顶部均提供显眼的 **「自动派发协作」** 开关（两侧实时联动，且支持在设置中通过 `autoDispatchOnIdle` 同步调整），切换时**无需重启本地 MCP 服务**即可热生效，即时切换 MCP 工具集（8 ↔ 10 个）与界面协作视图。
+- **按需启用：忙碌成员看板排队 & 空闲自动派发闭环**（开启「自动派发协作」后生效）：
+  - **挂在看板安全排队**：当领队拆解任务分配给**正在工作中**（`running`）或**待审批**（`waiting`）的成员、对方无法立即认领时，支持通过 UI（「创建后 `@派发`（忙则自动排队）」/ 卡片「⏳ 排队等空闲」）或 MCP（`group_task_create(..., dispatch: "queue"|"auto")` / `group_task_dispatch`）将任务以 `dispatchState: "queued"` 稳妥挂入群任务看板，并实时展示排队原因（`member_busy` / `member_waiting` / `deps_pending` / `relay_paused` / `member_muted`），绝不硬 `@` 打断正在工作的成员。
+  - **空闲自动唤醒派发 + 完工主动接力双保险**：后端内置零空闲开销的 `GroupTaskDispatcher`，在检测到成员稳定空闲且前置依赖就绪时自动向群聊发送原生 `[@成员](group-member://...)` 认领通知（内置稳定空闲防抖、单成员冷却与近期群消息去重防重复唤醒）；同时成员在调用 `group_task_update(status: "done")` 完工时会立即在返回中收到名下挂起的下一项就绪任务（`nextClaimableForActor`），可直接调用 `group_task_claim` 原子认领无缝续跑。
+  - **原子认领与一键改派空闲队友**：动态暴露 `group_task_claim` 锁内校验归属冲突与依赖就绪（防多 Agent 并发抢单）；负责人下拉框实时标注每个成员的忙闲态与在手任务数，任务卡片支持一键「改派」「接单开工」「待审批 ↗」；跨群指挥台同步呈现「跨群待认领 / 排队」汇总视图。
+- **深度对齐 CodexHost 群聊协议与领队模式**：
+  - **领队模式默认指派 & 精准会话定位**：自动读取群聊 `leaderMemberId`、`relayPaused`、`unmentionedPolicy`、`memoryVersion`、`memoryMaxBytes`、成员 `roleSnapshot` 与 `note`；右侧栏 `session.scope` 全面兼容直接传入群 `roomId`、`group:<roomId>`、`codex://groups/<roomId>` 与成员 `threadId`，并对未保存 `draft-*` 会话给出友好一键切群提示；修复 `relayHopLimit: 0` 回退正整数 `maxAgentHops` 及同名旧成员 `handle` 过滤。
+  - **零误唤醒（`@`-free）态势简报 & 群消息一键转任务**：严格遵守 CodexHost 群聊去 `@` 汇报规则；顶部新增「从群消息」直达入口，挑选群消息建单时自动剥离标题前导 `@成员名`、关联来源消息与附件，并智能预选被提及的活跃成员。
+  - **Slim `<codexhost_group>` 智能房间定位**：适配 CodexHost 新版精简唤醒信封（仅含 `room="<群名>"` 与 `you="<显示名>"`，省略 `room_id`），所有 MCP 工具同时支持按 `roomId`、`roomTitle` / `room`、`threadId`（含 `codex://threads/` 链接）、`cwd` 与 `you` 自动定位目标群聊，杜绝把群名误当自定义 scope 建出幽灵看板。
+  - **实时成员运行态与一键跳转 Thread**：对接共享 Host 官方 `ctx.activity.read()` 与 `ctx.harnesses.describe()`，在成员筛选条与任务卡片上实时显示 `working`（运行中）与 `waiting`（等待审批/回复）脉冲状态，支持点击直接通过 `api.navigate.openThread()` 跳转成员原生 Thread 处理审批或查看过程。
+- **官方本机群聊 API 双向联动（离线/无监听器优雅降级）**：
+  - **一键同步协作规则到共享群记忆**：通过官方 `/v1/group/memory/read` 与 `/v1/group/memory/update`（乐观锁 `expectedVersion` + `memoryMaxBytes` 字节校验），使用 `<!-- group-task-board:start/end -->` 区块幂等写入当前群定制的协作规范（自动区分领队模式 / 自由群聊），绝不覆盖已有记忆。
+  - **一键直发 `@跟进` 与 0-Token 系统公告**：在任务卡片直接向群聊发送带标准 `group-member://` 提及链接与 `replyToSeq` 的跟进消息（无本地桥接时无缝降级为复制 `@displayName` 文案）；支持一键将去 `@` 精简态势以 `notice: true` 发至群时间线（消耗 0 Token，不唤醒任何成员）。
+  - **群消息原文联动**：只读读取 `<roomId>.messages.jsonl`，支持新建任务时从最近群消息快速关联 `sourceMessageSeq` 并自动带入附件，在任务详情中直接预览来源消息原文。
+- **串行依赖、优先级与右侧栏体验打磨**：
+  - 支持任务优先级（`high` / `normal` / `low`）与多行前置依赖编辑器（右侧 `+` 图标快速新增多条 `#任务号` 或自定义文字前置条件、实时回显任务标题与状态、底部快捷关联未完成任务、卡片逐条分行展示），完成前置任务时自动提示刚刚解锁的下游可接力任务（契合 CodexHost 群聊串行步骤规则）。
+  - 右侧工作区栏支持动态 Tab 标题角标（`context.setTitle`）、智能跟随当前群聊（同群内点击不同成员文件预览绝不打断编辑态，切群自动跟随且提供「回到当前群」快捷按钮）、内联二次确认防误删与一键清理已完成任务。
+- **单实例共享 Host 后端 + 本地标准 MCP 服务（零第三方依赖）**：
+  - 默认监听 `127.0.0.1:39741`，同时支持 **Streamable HTTP (`POST/GET /mcp`)**、**Legacy SSE (`GET /sse` + `POST /messages`)** 及自动生成的 `mcp-stdio-bridge.mjs`。
+  - 严格回环地址绑定、`Host`/`Origin` 防 DNS Rebinding 校验与可选 `Bearer Token` 鉴权。
+
+## 安装方式
+
+1. **从插件市场安装**：在 CodexHost Web「插件」中心或 Desktop「设置 → 插件」搜索 **群聊任务协同看板 (MCP)** 一键安装。
+2. **手动导入 Release 包**：从 [Releases](https://github.com/lonehsigle/codexhost-group-task-board/releases/latest) 下载 `group-task-board-v1.3.1.zip`，在插件中心点击「导入插件」上传即可自动启用。
+
+## MCP 接入方式
+
+启用插件后，在顶部 **「群聊任务看板」** 页签可一键复制配置或一键写入群共享记忆：
+
+- **Codex CLI（`~/.codex/config.toml`）**：
+  ```toml
+  [mcp_servers.group-task-board]
+  url = "http://127.0.0.1:39741/mcp"
+  ```
+- **Claude Code**：
+  ```bash
+  claude mcp add --transport http group-task-board "http://127.0.0.1:39741/mcp"
+  ```
+
+## 已暴露的 MCP 工具（默认 8 个核心 + 开启自动派发协作后扩展至 10 个）与资源
+
+| 工具名 | 生效模式 | 作用 |
+| --- | --- | --- |
+| `group_rooms_list` | 始终可用 | 列出本机所有群聊房间、Leader/P2P 模式、接力暂停态、成员实时忙闲态与看板统计 |
+| `group_room_context` | 始终可用 | 单次调用获取群聊协同全貌：针对调用者的 Leader 规则、花名册忙闲负载、去 `@` 简报、可选共享记忆与最近消息（开启自动派发协作时额外返回你名下待认领任务与全群排队队列） |
+| `group_task_list` | 始终可用 | 支持 `roomId`/`roomTitle`/`threadId`/`cwd` 智能定位并按状态、优先级、负责人、待协助过滤任务（开启自动派发协作时支持 `dispatchState` 与 `claimableOnly`） |
+| `group_task_get` | 始终可用 | 读取单任务完整 Markdown 详情、优先级、依赖就绪状态、来源群消息原文摘要与交付产物（开启自动派发协作时含排队/派发与认领态） |
+| `group_task_create` | 始终可用 | 新建任务并记录优先级、前置依赖 `blockedBy`、归属、待协助标记、来源消息与交付产物（开启自动派发协作时支持 `dispatch` 排队/派发策略与空闲替代人选） |
+| `group_task_update` | 始终可用 | 更新状态/优先级/依赖/负责人/进展或锁内原子增删产物；完成任务时自动返回解锁下游任务与 Leader 汇报提示（开启自动派发协作时附带 `nextClaimableForActor` 接力提示） |
+| `group_task_delete` | 始终可用 | 按 UUID 或 `#shortId` 删除任务 |
+| `group_board_brief` | 始终可用 | 生成极简、绝对无 `@` 的 Markdown / compact 态势简报（可直接引用至群聊不误唤醒队友） |
+| `group_task_claim` | 仅开启自动派发协作 | 原子认领指定任务或自动认领调用者名下最高优先级的就绪任务（防并发抢单并校验前置依赖） |
+| `group_task_dispatch` | 仅开启自动派发协作 | 智能派发或挂起排队：成员空闲且依赖就绪时立即发原生 `@` 唤醒认领，成员忙碌/等待审批/依赖未就绪时自动挂看板排队待空闲派发 |
+
+- **MCP Resources**：`group-task-board://rooms`、`group-task-board://room/<roomId>/brief`、`group-task-board://room/<roomId>/context`
+
+## 本地开发与验证
+
+```bash
+npm test      # 运行存储、群聊解析、产物预览、官方桥接、双模式开关、空闲自动派发、MCP 工具与后端 RPC 全套单测
+npm run pack  # 打包 dist/package/ 与 dist/group-task-board-v1.3.1.zip
+```

@@ -1,0 +1,406 @@
+{
+  "manifestVersion": 2,
+  "id": "four-in-one-workbench",
+  "name": {
+    "en": "Four-in-One Workbench",
+    "zh-CN": "四合一工作台"
+  },
+  "version": "0.9.0",
+  "description": {
+    "en": "A task-centric CodexHost workflow that connects Prompt++, The Althing, Context Insights and the Group Task Board on one page.",
+    "zh-CN": "以任务为中心的 CodexHost 工作台，把 Prompt++、议事厅、上下文洞察和群聊任务看板接到同一条任务链上。"
+  },
+  "details": {
+    "en": "## Current release\n\n`0.9.0` speeds up Quick meetings only.\n\n- Quick panelists are instructed to discuss only: no tools, file reads, commands, web browsing, or writes; replies are capped at 400 words.\n- Quick panelist runs are cancelled after 120 seconds and finish with any available content, so one slow slot cannot hold the whole meeting.\n- Standard and Deep prompt paths are unchanged.\n- The task board and existing data contracts remain.",
+    "zh-CN": "## 当前版本\n\n`0.9.0` 只提速快速会议。\n\n- 快速档席位只允许讨论：禁止调用工具、读文件、跑命令、查网页或写盘；回复限长 400 字。\n- 快速档单次席位超过 120 秒自动取消，并用已有内容收尾，避免一个慢席位拖住全场。\n- 标准和深度档提示词路径保持不变。\n- 任务看板与数据契约保持。"
+  },
+  "categories": [
+    "workflow",
+    "tools",
+    "analytics"
+  ],
+  "page": {
+    "apiVersion": 1,
+    "entry": "page/index.mjs",
+    "style": "shared/merged.css",
+    "title": {
+      "en": "Four-in-One Workbench",
+      "zh-CN": "四合一工作台"
+    }
+  },
+  "web": {
+    "apiVersion": 1,
+    "entry": "web/index.mjs",
+    "style": "web/style.css"
+  },
+  "backend": {
+    "apiVersion": 1,
+    "entry": "backend/index.mjs"
+  },
+  "settingsSchema": [
+    {
+      "key": "promptLibraryScope",
+      "type": "string",
+      "label": {
+        "en": "Local library profile",
+        "zh-CN": "本机提示词库范围"
+      },
+      "default": "本机个人库"
+    },
+    {
+      "key": "saveRewriteHistory",
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "en": "Keep local rewrite history",
+        "zh-CN": "在本机保留改写记录"
+      }
+    },
+    {
+      "key": "autoStartCouncil",
+      "type": "boolean",
+      "label": {
+        "en": "Auto-advance council after AI planning",
+        "zh-CN": "AI 规划议程后自动推进议会"
+      },
+      "default": true
+    },
+    {
+      "key": "autoCouncilMode",
+      "type": "select",
+      "label": {
+        "en": "Council auto-advance mode",
+        "zh-CN": "议会全流程托管模式"
+      },
+      "default": "full_council",
+      "options": [
+        {
+          "value": "full_council",
+          "label": {
+            "en": "Full council (through final report)",
+            "zh-CN": "全流程托管（自动推进至终稿报告）"
+          }
+        },
+        {
+          "value": "opening_only",
+          "label": {
+            "en": "Opening round only",
+            "zh-CN": "仅自动派发首轮讨论"
+          }
+        },
+        {
+          "value": "off",
+          "label": {
+            "en": "Manual (plan only)",
+            "zh-CN": "手动推进（仅规划议程）"
+          }
+        }
+      ]
+    },
+    {
+      "key": "excludedHarnesses",
+      "type": "string",
+      "label": {
+        "en": "Excluded harnesses for smart allocation (comma-separated)",
+        "zh-CN": "智能选席排除的 Harness（逗号分隔 ID）"
+      },
+      "placeholder": {
+        "en": "e.g. codebuddy, cursor-cli",
+        "zh-CN": "例如：codebuddy, cursor-cli"
+      },
+      "default": ""
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Interface language",
+        "zh-CN": "界面语言"
+      },
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "en": "Follow CodexHost",
+            "zh-CN": "跟随 CodexHost"
+          }
+        },
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "zh-CN": "英语"
+          }
+        },
+        {
+          "value": "zh-CN",
+          "label": {
+            "en": "Simplified Chinese · 简体中文",
+            "zh-CN": "简体中文"
+          }
+        },
+        {
+          "value": "zh-TW",
+          "label": {
+            "en": "Traditional Chinese · 繁體中文",
+            "zh-CN": "繁体中文"
+          }
+        },
+        {
+          "value": "ja",
+          "label": {
+            "en": "Japanese · 日本語",
+            "zh-CN": "日语 · 日本語"
+          }
+        },
+        {
+          "value": "ko",
+          "label": {
+            "en": "Korean · 한국어",
+            "zh-CN": "韩语 · 한국어"
+          }
+        }
+      ]
+    },
+    {
+      "key": "dataDir",
+      "type": "string",
+      "label": {
+        "en": "Local data directory (empty for Host default)",
+        "zh-CN": "本地数据目录（留空使用宿主默认位置）"
+      },
+      "default": ""
+    },
+    {
+      "key": "showProjectAlthingItems",
+      "type": "boolean",
+      "label": {
+        "en": "Show project councils in sidebar",
+        "zh-CN": "在侧栏项目下显示议会"
+      },
+      "default": true
+    },
+    {
+      "key": "sidebarEntryVisibility",
+      "type": "select",
+      "label": {
+        "en": "Top-level Desktop sidebar entry",
+        "zh-CN": "桌面侧栏顶部议事厅入口"
+      },
+      "default": "always",
+      "options": [
+        {
+          "value": "always",
+          "label": {
+            "en": "Always show (below New chat & Bot)",
+            "zh-CN": "始终显示（新聊天和 Bot 下方）"
+          }
+        },
+        {
+          "value": "active",
+          "label": {
+            "en": "Only during active councils",
+            "zh-CN": "仅在有议题讨论时显示"
+          }
+        },
+        {
+          "value": "hidden",
+          "label": {
+            "en": "Always hide",
+            "zh-CN": "始终隐藏"
+          }
+        }
+      ]
+    },
+    {
+      "key": "defaultProtocol",
+      "type": "select",
+      "label": {
+        "en": "Default protocol",
+        "zh-CN": "默认议事协议"
+      },
+      "default": "council-standard",
+      "options": [
+        {
+          "value": "council-standard",
+          "label": {
+            "en": "Standard · ≤2 agendas · 15–30 min",
+            "zh-CN": "标准 · ≤2 议程 · 15–30 分钟"
+          }
+        },
+        {
+          "value": "adversarial-debate",
+          "label": {
+            "en": "Deep · Adversarial Debate · hour-level · costly",
+            "zh-CN": "深度 · 对抗辩论 · 小时级 · 费钱"
+          }
+        },
+        {
+          "value": "rapid-panel",
+          "label": {
+            "en": "Quick · 1 agenda · 3–5 min",
+            "zh-CN": "快速 · 1 议程 · 3–5 分钟"
+          }
+        },
+        {
+          "value": "brainstorming",
+          "label": {
+            "en": "Deep · Brainstorming · hour-level · costly",
+            "zh-CN": "深度 · 头脑风暴 · 小时级 · 费钱"
+          }
+        }
+      ]
+    },
+    {
+      "key": "defaultTheme",
+      "type": "select",
+      "label": {
+        "en": "Default theme",
+        "zh-CN": "默认主题"
+      },
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "en": "Automatic",
+            "zh-CN": "自动"
+          }
+        },
+        {
+          "value": "editorial-paper",
+          "label": {
+            "en": "Editorial Paper",
+            "zh-CN": "编辑纸页"
+          }
+        },
+        {
+          "value": "cool-slate",
+          "label": {
+            "en": "Cool Slate",
+            "zh-CN": "冷灰石板"
+          }
+        },
+        {
+          "value": "obsidian-night",
+          "label": {
+            "en": "Obsidian Night",
+            "zh-CN": "黑曜之夜"
+          }
+        }
+      ]
+    },
+    {
+      "key": "externalEndpoint",
+      "type": "string",
+      "label": {
+        "en": "Local API endpoint (empty to discover)",
+        "zh-CN": "本机 API 地址（留空自动发现）"
+      },
+      "default": ""
+    },
+    {
+      "key": "clientToken",
+      "type": "string",
+      "label": {
+        "en": "Client token (empty for local CLI credentials)",
+        "zh-CN": "客户端令牌（留空读取本地 CLI 凭据）"
+      },
+      "default": ""
+    },
+    {
+      "key": "mcpEnabled",
+      "type": "boolean",
+      "label": {
+        "en": "Enable local MCP server",
+        "zh-CN": "启用本地 MCP 服务"
+      },
+      "description": {
+        "en": "Expose per-room task board tools over localhost HTTP/SSE for Agent harnesses.",
+        "zh-CN": "在 127.0.0.1 上暴露按群聊隔离的任务看板 MCP 工具，供各 Agent Harness 调用。"
+      },
+      "default": true
+    },
+    {
+      "key": "mcpPort",
+      "type": "number",
+      "label": {
+        "en": "Local MCP port",
+        "zh-CN": "本地 MCP 监听端口"
+      },
+      "description": {
+        "en": "Loopback TCP port for http://127.0.0.1:<port>/mcp (1024–65535).",
+        "zh-CN": "用于 http://127.0.0.1:<port>/mcp 的本机回环端口（1024–65535）。"
+      },
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "default": 39741
+    },
+    {
+      "key": "mcpToken",
+      "type": "string",
+      "label": {
+        "en": "Optional MCP Bearer token",
+        "zh-CN": "可选 MCP 访问令牌 (Bearer Token)"
+      },
+      "description": {
+        "en": "Leave empty for loopback-only access without token, or set a shared secret to require Authorization: Bearer <token>.",
+        "zh-CN": "留空表示仅限本机回环访问；填写后要求 MCP 请求携带 Authorization: Bearer <token>。"
+      },
+      "placeholder": {
+        "en": "Optional secret token",
+        "zh-CN": "可选密钥（默认留空）"
+      },
+      "default": ""
+    },
+    {
+      "key": "pollIntervalSec",
+      "type": "number",
+      "label": {
+        "en": "Board auto-refresh interval (seconds)",
+        "zh-CN": "看板自动同步间隔（秒）"
+      },
+      "description": {
+        "en": "How often open board views check for MCP updates while visible (1–30s).",
+        "zh-CN": "面板可见时拉取 MCP 最新任务变更的频率（1–30 秒）。"
+      },
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "key": "defaultAssignLeader",
+      "type": "boolean",
+      "label": {
+        "en": "Default new tasks to room leader in Leader Mode",
+        "zh-CN": "领队模式下新建任务默认指派领队"
+      },
+      "description": {
+        "en": "Pre-select the room leader as the default assignee in quick-add and create options when Leader Mode is enabled.",
+        "zh-CN": "群聊开启领队模式时，快速新建与展开选项中的负责人默认选中当前领队（仍可手动改选其他成员或未分配）。"
+      },
+      "default": true
+    },
+    {
+      "key": "autoDispatchOnIdle",
+      "type": "boolean",
+      "label": {
+        "en": "Enable Auto-Dispatch Heavy Collaboration",
+        "zh-CN": "开启自动派发重度协作模式"
+      },
+      "description": {
+        "en": "Off by default (manual collaboration with 8 core MCP tools). Turn on (or use the board toggle button) to enable busy-member queueing, automatic @dispatch when idle, and atomic claiming (10 MCP tools).",
+        "zh-CN": "默认关闭（保持传统人工协作，仅暴露 8 个核心 MCP 工具）。开启后（或在看板顶部一键开启）启用忙碌成员挂队列排队、稳定空闲自动 @派发与原子认领重度协作（10 个 MCP 工具）。"
+      },
+      "default": false
+    }
+  ],
+  "desktop": {
+    "apiVersion": 1,
+    "script": "althing/desktop/index.js",
+    "style": "althing/desktop/style.css"
+  }
+}
