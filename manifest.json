@@ -5,14 +5,14 @@
     "en": "Four-in-One Workbench",
     "zh-CN": "四合一工作台"
   },
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": {
     "en": "A task-centric CodexHost workflow that connects Prompt++, The Althing, Context Insights and the Group Task Board on one page.",
     "zh-CN": "以任务为中心的 CodexHost 工作台，把 Prompt++、议事厅、上下文洞察和群聊任务看板接到同一条任务链上。"
   },
   "details": {
-    "en": "## Current release\n\n`0.9.1` merges the right-sidebar experience into one workbench.\n\n- Top: current-session usage, or aggregated group-chat member usage when the board is bound to a room.\n- Middle: the full Althing council workspace, including task-prefilled meetings.\n- Bottom: the original group task board with room switching, dispatch, members and artifact preview.\n- Only one right-sidebar entry remains: Four-in-One Workbench.\n- Quick-meeting limits and the 120-second timeout from 0.9.0 remain unchanged.",
-    "zh-CN": "## 当前版本\n\n`0.9.1` 把右侧栏合并成一个四合一工作台。\n\n- 顶部：当前会话用量；看板绑定群聊房间时，显示该群成员的真实聚合用量。\n- 中部：完整议事厅界面，任务带入的议题仍可预填开会。\n- 底部：原群聊任务板的房间切换、派发、成员状态、产物预览等完整功能。\n- 右侧栏只保留一个「四合一工作台」入口。\n- 0.9.0 的快速会议上限与 120 秒超时保持不变。"
+    "en": "## Current release\n\n`0.9.2` connects the three workbench layers into working data flows.\n\n- Usage → Prompt++: the top usage summary is injected into a local Prompt++ preview; no model is called.\n- Usage → Althing: the same summary is prefilled into the middle council topic; submission still requires confirmation.\n- Task → Council → Record: task-initiated councils now arm a record link with task/session/usage context, so a completed report can be written back automatically.\n- Council → Task: the latest completed report (or the current linked report) can create a task card containing `topicId` and the report conclusion, with duplicate protection.\n- Prompt++ → Task: a local Prompt++ preview can be appended to the current task description.\n- Existing Althing engines, board backend and data contracts are unchanged.",
+    "zh-CN": "## 当前版本\n\n`0.9.2` 把工作台三层接成可用的数据链。\n\n- 用量 → Prompt++：顶部用量摘要注入 Prompt++ 本地预览，不调用模型。\n- 用量 → 议事厅：同一份摘要预填进中部议事厅议题，仍需本人确认后才提交。\n- 任务 → 议会 → 记录：任务发起的议会会登记任务、会话和用量关联，报告完成后可自动写回任务记录。\n- 议会 → 任务：当前关联或最新完成报告可创建带 `topicId` 与结论摘要的任务卡，并防止重复创建。\n- Prompt++ → 任务：本地预览内容可回填到当前任务说明。\n- 议事厅引擎、任务板后端与数据契约不变。"
   },
   "categories": [
     "workflow",

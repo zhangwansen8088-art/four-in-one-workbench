@@ -130,30 +130,55 @@ export function activate(api) {
 
         const openCouncilForTask = async (task, meta) => {
           const session = getCurrentSession();
+          const usage = typeof context.getCurrentUsage === "function"
+            ? context.getCurrentUsage()
+            : null;
+          const scopeId = meta?.scopeId ?? task?.scopeId ?? "";
+          const marker = `[[fi-task:${task.id}:council:${Date.now()}:${Math.random().toString(16).slice(2)}]]`;
+          try {
+            await invoke("fi.records.armCouncil", {
+              taskId: task.id,
+              scopeId,
+              marker,
+              session,
+              usage,
+            });
+          } catch (error) {
+            return {
+              opened: false,
+              message: `任务记录关联失败：${error instanceof Error ? error.message : String(error)}`,
+            };
+          }
           const commandTopic = [
             "请围绕下面这条任务继续议事：",
             taskPromptText(task),
-            `来源：四合一工作台 / 群聊任务看板 / ${meta?.scopeId ?? task?.id ?? ""}`,
+            `来源：四合一工作台 / 群聊任务看板 / ${scopeId || task?.id || ""}`,
             session?.title ? `当前会话：${session.title}` : "",
+            `内部任务关联标记：${marker}`,
             "提交前请由我确认，不要直接执行外部发送或删除。",
           ]
             .filter(Boolean)
             .join("\n");
           if (!api.rightSidebar?.openTab) {
-            return { opened: false, message: "右侧议事厅入口未打开；请在完整工作台继续。" };
+            return { opened: false, message: "右侧议事厅入口未打开；任务关联已登记，可在完整工作台继续。" };
           }
           const opened = await api.rightSidebar.openTab("the-althing", {
             params: {
               althingMode: true,
               commandTopic,
+              fiTaskId: task.id,
+              fiTaskScopeId: scopeId,
+              fiTaskShortId: task.shortId ?? "",
+              fiTaskTitle: task.title ?? "",
+              fiCouncilMarker: marker,
               ...(session?.cwd ? { projectCwd: session.cwd } : {}),
             },
           });
           return {
             opened: Boolean(opened),
             message: opened
-              ? "已打开议事厅预填表单；提交前仍由你确认。"
-              : "右侧议事厅入口未打开；请在完整工作台继续。",
+              ? "已登记任务关联并打开议事厅预填表单；报告完成后会自动回写任务记录，提交前仍由你确认。"
+              : "任务关联已登记；右侧议事厅入口未打开，请在完整工作台继续。",
           };
         };
 

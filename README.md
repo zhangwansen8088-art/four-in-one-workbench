@@ -1,6 +1,16 @@
 # 四合一工作台 / Four-in-One Workbench
 
-CodexHost `manifestVersion: 2` 插件的 `0.9.1` 版本。右侧栏收敛为一个**四合一工作台**：顶部会话用量、中部议事厅、底部原群聊任务板。
+CodexHost `manifestVersion: 2` 插件的 `0.9.2` 版本。右侧栏仍是一个**四合一工作台**，本轮把用量、议事厅、任务板和 Prompt++ 接成真实数据链。
+
+## 0.9.2 三条数据链
+
+- **用量 → Prompt++**：顶部「带进增强」把当前会话/群的用量摘要注入本地 `previewTrial`；只出请求预览，不调模型。
+- **用量 → 议事厅**：顶部「带进议会」把同一摘要预填到中部议题；不点提交就不开会。
+- **任务 → 议会 → 记录**：任务详情发起议会时先登记 `fi.records.armCouncil`，关联 taskId、scopeId、marker、session 和当前用量；报告完成后轮询写回任务记录。
+- **议会 → 任务**：中部「结论转任务」读取当前关联议会或最新有最终报告的议题，创建带 `topicId` 和结论摘要的任务卡；同 scope 已有该 topicId 时不重复建。
+- **Prompt++ → 任务**：任务详情 Prompt++ 预览下方提供「回填到任务说明」，把本地预览请求追加到任务说明，不调用模型。
+
+本轮不修改议事厅引擎、任务板后端和现有数据契约。
 
 ## 0.9.1 单右栏工作台
 
@@ -155,7 +165,7 @@ Classic Desktop 扩展的官方槽位只有 `sidebar.thread-layout`、`sidebar.t
 node tools/build.mjs
 ```
 
-产物写到包外的 `../dist/four-in-one-workbench-0.9.1.zip`。Desktop 从「设置 → 插件」导入，Web 从「插件」工作区导入并启用；开发期可用 localDir，但不要把 `dist/` 放进包目录。
+产物写到包外的 `../dist/four-in-one-workbench-0.9.2.zip`。Desktop 从「设置 → 插件」导入，Web 从「插件」工作区导入并启用；开发期可用 localDir，但不要把 `dist/` 放进包目录。
 
 ## 当前边界
 

@@ -331,6 +331,7 @@ export function mountTaskBoardView({
     confirmDeleteTaskId: null,
     confirmClearDone: false,
     taskBridgeBusy: false,
+    taskBridgeWritebackBusy: false,
     taskBridgeOutput: null,
     loading: true,
     busy: false,
@@ -427,7 +428,7 @@ export function mountTaskBoardView({
   async function runTaskBridge(kind, task) {
     if (!task || typeof onTaskBridge !== "function" || state.taskBridgeBusy) return;
     state.taskBridgeBusy = true;
-    state.taskBridgeOutput = { taskId: task.id, title: "处理中…", text: "正在读取本地数据…" };
+    state.taskBridgeOutput = { taskId: task.id, kind, title: "处理中…", text: "正在读取本地数据…" };
     render();
     try {
       const result = await onTaskBridge(kind, task, {
@@ -436,11 +437,13 @@ export function mountTaskBoardView({
       });
       let title = "协同动作";
       let text = "";
+      let writeback = false;
       if (kind === "prompt") {
         if (!result?.ok) throw new Error(result?.error || "Prompt++ 未配置或暂不可用");
         const request = result?.request ?? result?.audit?.request;
         title = "Prompt++ 写词预览";
         text = request ? JSON.stringify(request, null, 2) : "预览已生成，但宿主未返回请求正文。";
+        writeback = Boolean(text);
       } else if (kind === "council") {
         title = "议事厅开会";
         text = result?.opened
@@ -463,10 +466,12 @@ export function mountTaskBoardView({
       } else {
         text = "未知动作";
       }
-      state.taskBridgeOutput = { taskId: task.id, title, text };
+      state.taskBridgeOutput = { taskId: task.id, kind, title, text, writeback };
     } catch (error) {
       state.taskBridgeOutput = {
         taskId: task.id,
+        kind,
+        writeback: false,
         title: "协同动作失败",
         text: error instanceof Error ? error.message : String(error),
       };
@@ -1602,7 +1607,17 @@ export function mountTaskBoardView({
                 </div>
                 ${
                   bridgeOutput
-                    ? `<pre class="gtb-card-note" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;max-height:220px;overflow:auto;"><strong>${escapeHtml(bridgeOutput.title)}</strong>\n${escapeHtml(bridgeOutput.text)}</pre>`
+                    ? `<div class="gtb-task-bridge-output">
+                        <pre class="gtb-card-note" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;max-height:220px;overflow:auto;"><strong>${escapeHtml(bridgeOutput.title)}</strong>\n${escapeHtml(bridgeOutput.text)}</pre>
+                        ${
+                          bridgeOutput.kind === "prompt" && bridgeOutput.writeback
+                            ? `<div class="gtb-card-actions" style="margin-top:8px;align-items:center;">
+                                <button type="button" class="gtb-btn-secondary" data-gtb-prompt-writeback="${escapeHtml(task.id)}"${state.taskBridgeWritebackBusy || bridgeOutput.writebackMessage?.startsWith("已回填") ? " disabled" : ""}>${escapeHtml(state.taskBridgeWritebackBusy ? "正在回填…" : bridgeOutput.writebackMessage?.startsWith("已回填") ? "已回填到任务说明" : "回填到任务说明")}</button>
+                                ${bridgeOutput.writebackMessage ? `<span class="gtb-muted">${escapeHtml(bridgeOutput.writebackMessage)}</span>` : ""}
+                              </div>`
+                            : ""
+                        }
+                      </div>`
                     : ""
                 }
               </div>`
@@ -2523,6 +2538,46 @@ export function mountTaskBoardView({
         const taskId = btn.getAttribute("data-gtb-task-id") || "";
         const task = state.board.tasks.find((item) => item.id === taskId);
         if (task) void runTaskBridge(kind, task);
+      });
+    }
+
+    for (const btn of root.querySelectorAll("[data-gtb-prompt-writeback]")) {
+      btn.addEventListener("click", async () => {
+        const taskId = btn.getAttribute("data-gtb-prompt-writeback") || "";
+        const task = state.board.tasks.find((item) => item.id === taskId);
+        const output = state.taskBridgeOutput?.taskId === taskId && state.taskBridgeOutput?.kind === "prompt"
+          ? state.taskBridgeOutput
+          : null;
+        if (!task || !output || !state.scopeId || state.taskBridgeWritebackBusy) return;
+        captureDetailDraftFromDom();
+        const baseDetail = String(state.detailDraft?.detail ?? task.detail ?? "").trim();
+        const previewText = String(output.text ?? "").trim();
+        if (!previewText) return;
+        const block = `## Prompt++ 本地预览（未调用模型）\n\n\`\`\`json\n${previewText}\n\`\`\``;
+        const detail = [baseDetail, block].filter(Boolean).join("\n\n");
+        state.taskBridgeWritebackBusy = true;
+        render();
+        try {
+          const res = await invoke("task.update", {
+            scopeId: state.scopeId,
+            taskId: task.id,
+            patch: { detail, actor: "human" },
+          });
+          applyMutationResponse(res);
+          state.detailDirty = false;
+          initDetailDraft(res.task);
+          state.taskBridgeWritebackBusy = false;
+          state.taskBridgeOutput = { ...output, writebackMessage: "已回填到任务说明" };
+          render();
+          showToast("Prompt++ 本地预览已回填到任务说明");
+        } catch (error) {
+          state.taskBridgeWritebackBusy = false;
+          state.taskBridgeOutput = {
+            ...output,
+            writebackMessage: `回填失败：${error instanceof Error ? error.message : String(error)}`,
+          };
+          render();
+        }
       });
     }
 

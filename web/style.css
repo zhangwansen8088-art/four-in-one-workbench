@@ -3225,3 +3225,46 @@ body[data-ds-dark-theme] .fi-wb-shell,
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* 0.9.2 — usage and council bridges */
+.fi-wb-action-row {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fi-wb-action-status {
+  min-height: 18px;
+  overflow: visible;
+  line-height: 1.35;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.fi-wb-bridge-preview {
+  max-height: 220px;
+  margin: 7px 0 0;
+  padding: 9px 10px;
+  overflow: auto;
+  border: 1px solid var(--fi-wb-border-soft);
+  border-radius: 8px;
+  color: var(--fi-wb-fg);
+  background: var(--fi-wb-surface);
+  font: 10.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fi-wb-shell[data-fi-wb-council-task="error"] .fi-wb-council .fi-wb-action-status {
+  color: var(--fi-wb-danger);
+}
+
+@media (max-width: 560px) {
+  .fi-wb-action-row {
+    justify-content: flex-start;
+  }
+}

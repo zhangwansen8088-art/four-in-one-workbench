@@ -109,6 +109,39 @@ function normalizeParams(value) {
   return value && typeof value === "object" && !Array.isArray(value) ? { ...value } : {};
 }
 
+function stripHtmlText(value) {
+  return clean(String(value ?? "").replace(/<[^>]*>/gu, " ").replace(/\s+/gu, " "));
+}
+
+function councilConclusionText(topic, report = null) {
+  const reportText = clean(report?.markdown_content) || stripHtmlText(report?.html_content);
+  if (reportText) return reportText.slice(0, 12_000);
+  const sections = [];
+  for (const agenda of Array.isArray(topic?.agendas) ? topic.agendas : []) {
+    const summary = clean(agenda?.conclusion_summary);
+    const points = (Array.isArray(agenda?.conclusion_key_points) ? agenda.conclusion_key_points : [])
+      .map((item) => clean(item)).filter(Boolean);
+    const disagreements = (Array.isArray(agenda?.open_disagreements) ? agenda.open_disagreements : [])
+      .map((item) => clean(item)).filter(Boolean);
+    if (!summary && !points.length && !disagreements.length) continue;
+    sections.push([
+      `## ${clean(agenda?.title, "议程结论")}`,
+      summary ? `结论：${summary}` : "",
+      points.length ? `关键点：\n${points.map((item) => `- ${item}`).join("\n")}` : "",
+      disagreements.length ? `待决分歧：\n${disagreements.map((item) => `- ${item}`).join("\n")}` : "",
+    ].filter(Boolean).join("\n"));
+  }
+  return sections.join("\n\n").slice(0, 12_000);
+}
+
+function topicUpdatedAt(topic) {
+  return clean(topic?.updated_at ?? topic?.updatedAt ?? topic?.created_at ?? topic?.createdAt);
+}
+
+function topicIdFromParams(params) {
+  return clean(params?.topicId ?? params?.activeTopicId ?? params?.fiTopicId);
+}
+
 function createUsageTile(doc, key, label) {
   const tile = element(doc, "div", "fi-wb-metric");
   tile.dataset.fiWbMetric = key;
@@ -269,10 +302,18 @@ export function activateCombinedWorkbench(api, options = {}) {
         element(doc, "span", "fi-wb-kicker", "会话上下文洞察"),
         usageTitle,
       );
+      const usageActions = element(doc, "div", "fi-wb-action-row");
+      const usageEnhance = element(doc, "button", "fi-wb-quiet-button", "带进增强");
+      usageEnhance.type = "button";
+      usageEnhance.setAttribute("aria-label", "把当前范围用量摘要带进 Prompt++ 本地预览");
+      const usageCouncil = element(doc, "button", "fi-wb-quiet-button", "带进议会");
+      usageCouncil.type = "button";
+      usageCouncil.setAttribute("aria-label", "把当前范围用量摘要带进中部议事厅议题");
       const usageRefresh = element(doc, "button", "fi-wb-quiet-button", "刷新");
       usageRefresh.type = "button";
       usageRefresh.setAttribute("aria-label", "刷新当前会话用量");
-      usageHead.append(usageHeading, usageRefresh);
+      usageActions.append(usageEnhance, usageCouncil, usageRefresh);
+      usageHead.append(usageHeading, usageActions);
       const usageSession = element(doc, "p", "fi-wb-session", "正在识别当前会话…");
       const usageMeter = element(doc, "div", "fi-wb-meter");
       usageMeter.setAttribute("role", "progressbar");
@@ -293,7 +334,13 @@ export function activateCombinedWorkbench(api, options = {}) {
       const usageStatus = element(doc, "p", "fi-wb-status", "等待当前会话数据");
       usageStatus.setAttribute("role", "status");
       usageStatus.setAttribute("aria-live", "polite");
-      usageSection.append(usageHead, usageSession, usageMeter, usageGrid, usageStatus);
+      const usageActionStatus = element(doc, "p", "fi-wb-status fi-wb-action-status", "可把当前范围摘要带入 Prompt++ 或议事厅。");
+      usageActionStatus.setAttribute("role", "status");
+      usageActionStatus.setAttribute("aria-live", "polite");
+      const usagePreview = element(doc, "pre", "fi-wb-bridge-preview");
+      usagePreview.hidden = true;
+      usagePreview.dataset.fiWbUsagePreview = "";
+      usageSection.append(usageHead, usageSession, usageMeter, usageGrid, usageStatus, usageActionStatus, usagePreview);
 
       const councilSection = element(doc, "section", "fi-wb-council");
       councilSection.dataset.fiWbSection = "council";
@@ -303,16 +350,24 @@ export function activateCombinedWorkbench(api, options = {}) {
         element(doc, "span", "fi-wb-kicker", "议事厅"),
         element(doc, "h2", "fi-wb-title", "多 Agent 会议"),
       );
+      const councilActions = element(doc, "div", "fi-wb-action-row");
+      const councilConvertTask = element(doc, "button", "fi-wb-quiet-button", "结论转任务");
+      councilConvertTask.type = "button";
+      councilConvertTask.setAttribute("aria-label", "把当前议事厅最终报告摘要创建为任务卡");
       const councilToggle = element(doc, "button", "fi-wb-quiet-button", "收起");
       councilToggle.type = "button";
       councilToggle.setAttribute("aria-expanded", "true");
       councilToggle.setAttribute("aria-controls", `fi-wb-council-${uid}`);
-      councilHead.append(councilHeading, councilToggle);
+      councilActions.append(councilConvertTask, councilToggle);
+      councilHead.append(councilHeading, councilActions);
       const councilContextLine = element(doc, "p", "fi-wb-context-line", "可直接在下方发起会议，或从任务详情带入议题。");
+      const councilActionStatus = element(doc, "p", "fi-wb-status fi-wb-action-status", "报告完成后可把结论转为任务卡。");
+      councilActionStatus.setAttribute("role", "status");
+      councilActionStatus.setAttribute("aria-live", "polite");
       const councilFrame = element(doc, "div", "fi-wb-council-frame");
       councilFrame.id = `fi-wb-council-${uid}`;
       councilFrame.dataset.fiWbCouncil = "";
-      councilSection.append(councilHead, councilContextLine, councilFrame);
+      councilSection.append(councilHead, councilContextLine, councilActionStatus, councilFrame);
 
       const boardSection = element(doc, "section", "fi-wb-board");
       boardSection.dataset.fiWbSection = "board";
@@ -351,6 +406,14 @@ export function activateCombinedWorkbench(api, options = {}) {
         shell.dataset.fiWbUsage = kind;
         usageStatus.textContent = message;
         usageRefresh.disabled = kind === "loading";
+      }
+
+      function clearUsageBridgePreview(message = "可把当前范围摘要带入 Prompt++ 或议事厅。") {
+        usagePreview.hidden = true;
+        usagePreview.textContent = "";
+        shell.dataset.fiWbUsagePreview = "";
+        shell.dataset.fiWbUsagePreviewHasSummary = "";
+        usageActionStatus.textContent = message;
       }
 
       function renderUsage() {
@@ -397,6 +460,9 @@ export function activateCombinedWorkbench(api, options = {}) {
           ? `${formatInteger(activeUsage?.inputTokens)} / ${formatInteger(activeUsage?.outputTokens)}`
           : "—";
         usageTiles.io.note.textContent = groupMode ? "成员合计 Token" : "Token";
+        const hasUsage = Boolean(activeUsage && Object.keys(activeUsage).length);
+        usageEnhance.disabled = !hasUsage;
+        usageCouncil.disabled = !hasUsage;
       }
 
       function syncUsageScope(value) {
@@ -410,6 +476,7 @@ export function activateCombinedWorkbench(api, options = {}) {
         activeSession = nextSession;
         activeUsageMeta = null;
         activeUsage = null;
+        clearUsageBridgePreview();
         void loadUsage();
       }
 
@@ -498,6 +565,89 @@ export function activateCombinedWorkbench(api, options = {}) {
         }
       }
 
+      function currentUsageSummary() {
+        if (!activeUsage) return "";
+        const percent = usagePercent(activeUsage);
+        const cachePercent = activeUsage.cacheHitRatePercent ?? activeUsage.sessionCacheHitRatePercent;
+        const latency = activeUsage.latestRequestTimeToFirstOutputMs ?? activeUsage.timeToFirstOutputMs;
+        const scope = activeRoomId
+          ? `当前群聊（${activeUsageMeta?.memberUsageCount ?? 0}/${activeUsageMeta?.memberCount ?? 0} 位成员有用量）`
+          : `当前会话：${activeSession?.title || activeSession?.id || "未命名"}`;
+        return truncateText([
+          `范围：${scope}`,
+          activeUsage.contextUsedTokens === undefined && activeUsage.contextWindowTokens === undefined
+            ? ""
+            : `最高上下文 ${formatInteger(activeUsage.contextUsedTokens)} / ${formatInteger(activeUsage.contextWindowTokens)}（${formatPercent(percent)}）`,
+          activeUsage.totalTokens === undefined ? "" : `累计 ${formatInteger(activeUsage.totalTokens)} Token`,
+          activeUsage.inputTokens === undefined && activeUsage.outputTokens === undefined
+            ? ""
+            : `输入/输出 ${formatInteger(activeUsage.inputTokens)} / ${formatInteger(activeUsage.outputTokens)} Token`,
+          cachePercent === undefined ? "" : `缓存命中 ${formatPercent(cachePercent)}`,
+          latency === undefined ? "" : `首字延迟 ${formatDuration(latency)}`,
+        ].filter(Boolean).join("；"), 340);
+      }
+
+      async function bringUsageToEnhancement() {
+        const summary = currentUsageSummary();
+        if (!summary) {
+          usageActionStatus.textContent = "当前范围暂无可带入的真实用量。";
+          return;
+        }
+        usageEnhance.disabled = true;
+        usageActionStatus.textContent = "正在生成 Prompt++ 本地预览…";
+        try {
+          const result = await api.backend.invoke("previewTrial", {
+            draft: "请结合当前会话的真实用量摘要，给出下一步最值得继续或优化的方向。",
+            template: { kind: "default" },
+            evidence: [{ role: "assistant", text: summary }],
+          });
+          if (!result?.ok) throw new Error(result?.error || "Prompt++ 未配置或暂不可用");
+          const request = result?.request ?? result?.audit?.request;
+          if (!request) throw new Error("Prompt++ 未返回预览请求正文");
+          usagePreview.textContent = JSON.stringify(request, null, 2);
+          usagePreview.hidden = false;
+          shell.dataset.fiWbUsagePreview = "ready";
+          shell.dataset.fiWbUsagePreviewHasSummary = JSON.stringify(request).includes(summary) ? "true" : "false";
+          usageActionStatus.textContent = "已把用量摘要带入 Prompt++ 本地预览；未调用模型。";
+        } catch (error) {
+          usagePreview.hidden = true;
+          shell.dataset.fiWbUsagePreview = "error";
+          usageActionStatus.textContent = `带进增强失败：${clean(error?.message, "Prompt++ 暂不可用")}`;
+        } finally {
+          usageEnhance.disabled = !currentUsageSummary();
+        }
+      }
+
+      async function bringUsageToCouncil() {
+        const summary = currentUsageSummary();
+        if (!summary) {
+          usageActionStatus.textContent = "当前范围暂无可带入的真实用量。";
+          return;
+        }
+        councilParams = normalizeParams({
+          althingMode: true,
+          commandTopic: [
+            "请围绕当前会话/群聊的真实用量继续议事：",
+            summary,
+            "请判断接下来最值得继续、收敛或优化的方向。提交前仍由我确认。",
+          ].join("\n"),
+          fiUsageSummary: summary,
+          fiUsageMode: activeRoomId ? "group" : "session",
+          ...(activeRoomId ? { fiUsageRoomId: activeRoomId } : {}),
+        });
+        councilTopicId = "";
+        setCouncilCollapsed(false);
+        updateCouncilContext();
+        mountCouncil();
+        councilActionStatus.textContent = "已把用量摘要带入中部议事厅；尚未提交会议。";
+        usageActionStatus.textContent = "已把用量摘要带入中部议事厅；尚未提交会议。";
+        try {
+          await rightSidebar.openTab?.(WORKBENCH_TAB_ID, { params: councilParams });
+        } catch {}
+      }
+
+      usageEnhance.addEventListener("click", () => void bringUsageToEnhancement(), { signal: context.signal });
+      usageCouncil.addEventListener("click", () => void bringUsageToCouncil(), { signal: context.signal });
       usageRefresh.addEventListener("click", () => void loadUsage(), { signal: context.signal });
       const stopSession = typeof context.onSessionChange === "function"
         ? context.onSessionChange((nextSession) => {
@@ -516,14 +666,17 @@ export function activateCombinedWorkbench(api, options = {}) {
             }
             activeUsageMeta = null;
             activeUsage = null;
+            clearUsageBridgePreview();
             void loadUsage();
           })
         : null;
 
       let councilParams = normalizeParams(context.params);
+      let councilTopicId = topicIdFromParams(councilParams);
       let councilAbort = null;
       let councilCleanup = null;
       let councilCollapsed = false;
+      let lastCouncilContextKey = "";
 
       function setCouncilCollapsed(next) {
         councilCollapsed = Boolean(next);
@@ -540,6 +693,23 @@ export function activateCombinedWorkbench(api, options = {}) {
         councilContextLine.textContent = line
           ? `当前带入：${line}`
           : "可直接在下方发起会议，或从任务详情带入议题。";
+        const nextKey = [
+          clean(councilParams.fiTaskId),
+          clean(councilParams.fiCouncilMarker),
+          clean(councilParams.fiUsageSummary).slice(0, 80),
+          line,
+        ].join("|");
+        if (nextKey !== lastCouncilContextKey) {
+          lastCouncilContextKey = nextKey;
+          shell.dataset.fiWbCouncilTask = "";
+          if (clean(councilParams.fiTaskId)) {
+            councilActionStatus.textContent = `任务 ${councilParams.fiTaskShortId ? `#${councilParams.fiTaskShortId}` : ""} 已带入中部议事厅；报告完成后可回填记录或转任务。`;
+          } else if (clean(councilParams.fiUsageSummary)) {
+            councilActionStatus.textContent = "用量摘要已带入中部议事厅；尚未提交会议。";
+          } else {
+            councilActionStatus.textContent = "报告完成后可把结论转为任务卡。";
+          }
+        }
       }
 
       function mountCouncil() {
@@ -563,7 +733,12 @@ export function activateCombinedWorkbench(api, options = {}) {
             signal: controller.signal,
             params: councilParams,
             onParamsChange(next) {
-              if (!disposed) councilParams = normalizeParams(next);
+              if (!disposed) {
+                councilParams = { ...councilParams, ...normalizeParams(next) };
+                const topicId = topicIdFromParams(councilParams);
+                if (topicId) councilTopicId = topicId;
+                updateCouncilContext();
+              }
               return () => {};
             },
             close() {
@@ -578,14 +753,134 @@ export function activateCombinedWorkbench(api, options = {}) {
         }
       }
 
+      councilFrame.addEventListener("althing:navigate", (event) => {
+        const next = normalizeParams(event?.detail);
+        if (!Object.keys(next).length) return;
+        councilParams = { ...councilParams, ...next };
+        const topicId = topicIdFromParams(next);
+        if (topicId) councilTopicId = topicId;
+        updateCouncilContext();
+      }, { signal: context.signal });
       councilToggle.addEventListener("click", () => setCouncilCollapsed(!councilCollapsed), { signal: context.signal });
       const stopParams = typeof context.onParamsChange === "function"
         ? context.onParamsChange((nextParams) => {
             councilParams = normalizeParams(nextParams);
+            const topicId = topicIdFromParams(councilParams);
+            if (topicId) councilTopicId = topicId;
             setCouncilCollapsed(false);
             mountCouncil();
           })
         : null;
+
+      function currentBoardScopeId() {
+        const selectValue = clean(boardFrame.querySelector("select[data-gtb-scope-select]")?.value);
+        return clean(councilParams.fiTaskScopeId) || selectValue || "workspace:default";
+      }
+
+      async function resolveCouncilTopic() {
+        const topicsRaw = await api.backend.invoke("althing/topics/list", { limit: 500 });
+        const topics = Array.isArray(topicsRaw) ? topicsRaw : Array.isArray(topicsRaw?.topics) ? topicsRaw.topics : [];
+        const linkedTaskId = clean(councilParams.fiTaskId);
+        const marker = clean(councilParams.fiCouncilMarker);
+        if (linkedTaskId) {
+          const linked = await api.backend.invoke("fi.records.list", { taskId: linkedTaskId });
+          const links = Array.isArray(linked?.links) ? linked.links : [];
+          const link = links.find((item) => clean(item?.topicId)) || links.find((item) => clean(item?.marker) === marker);
+          if (link?.topicId) {
+            const found = topics.find((item) => clean(item?.id) === clean(link.topicId));
+            if (found) return found;
+          }
+          throw new Error("这条任务关联的议会还没有产出可转换的最终报告");
+        }
+        if (councilTopicId) {
+          const found = topics.find((item) => clean(item?.id) === councilTopicId);
+          if (found) return found;
+        }
+        if (marker) {
+          const found = topics.find((item) => JSON.stringify(item).includes(marker));
+          if (found) return found;
+        }
+        const reported = topics
+          .filter((item) => clean(item?.final_report_id) || item?.has_final_report === true)
+          .sort((a, b) => topicUpdatedAt(b).localeCompare(topicUpdatedAt(a)));
+        if (reported[0]) return reported[0];
+        throw new Error("议事厅还没有可转换的最终报告");
+      }
+
+      async function readCouncilConclusion(topic) {
+        let report = null;
+        const reportId = clean(topic?.final_report_id ?? topic?.finalReportId);
+        if (reportId) {
+          const response = await api.backend.invoke("althing/reports/get", {
+            topicId: topic.id,
+            reportId,
+            locale: "zh-CN",
+          });
+          report = response?.report ?? response;
+        }
+        let conclusion = councilConclusionText(topic, report);
+        if (!conclusion && topic?.id) {
+          try {
+            const full = await api.backend.invoke("althing/topics/get", {
+              topicId: topic.id,
+              includeDispatchContributions: false,
+            });
+            if (full && !full.downloadId) conclusion = councilConclusionText(full, report);
+          } catch {}
+        }
+        return { report, conclusion };
+      }
+
+      async function convertCouncilToTask() {
+        if (councilConvertTask.disabled) return;
+        councilConvertTask.disabled = true;
+        councilActionStatus.textContent = "正在读取当前议会的最终报告…";
+        shell.dataset.fiWbCouncilTask = "working";
+        try {
+          const topic = await resolveCouncilTopic();
+          const { conclusion } = await readCouncilConclusion(topic);
+          if (!conclusion) throw new Error("当前议会没有最终报告或议程结论");
+          const scopeId = currentBoardScopeId();
+          const marker = `topicId=${clean(topic.id)}`;
+          const boardResult = await api.backend.invoke("board.get", { scopeId });
+          const tasks = Array.isArray(boardResult?.board?.tasks)
+            ? boardResult.board.tasks
+            : Array.isArray(boardResult?.tasks)
+              ? boardResult.tasks
+              : [];
+          const existing = tasks.find((task) => clean(task?.detail).includes(marker));
+          if (existing) {
+            councilActionStatus.textContent = `该议会结论已经转成任务 #${clean(existing.shortId || existing.id)}，没有重复创建。`;
+            shell.dataset.fiWbCouncilTask = "existing";
+            shell.dataset.fiWbCreatedTaskId = clean(existing.id);
+            return;
+          }
+          const created = await api.backend.invoke("task.create", {
+            scopeId,
+            title: truncateText(`议会结论：${clean(topic.title, "未命名议题")}`, 120),
+            status: "todo",
+            priority: "normal",
+            assignee: null,
+            detail: `来源：议事厅\n${marker}\n\n${conclusion}`.slice(0, 20_000),
+            progressNote: "由议事厅最终报告转建",
+            actor: "human",
+          });
+          const task = created?.task ?? created?.item ?? null;
+          councilActionStatus.textContent = task?.shortId
+            ? `已创建任务 #${task.shortId}：${clean(task.title, "议会结论")}`
+            : "已把议会结论创建为任务，任务板正在刷新。";
+          shell.dataset.fiWbCouncilTask = "created";
+          shell.dataset.fiWbCreatedTaskId = clean(task?.id);
+          boardFrame.querySelector("[data-gtb-refresh]")?.click();
+        } catch (error) {
+          councilActionStatus.textContent = `结论转任务失败：${clean(error?.message, "无法读取议会报告")}`;
+          shell.dataset.fiWbCouncilTask = "error";
+        } finally {
+          councilConvertTask.disabled = false;
+        }
+      }
+
+      councilConvertTask.addEventListener("click", () => void convertCouncilToTask(), { signal: context.signal });
 
       let boardAbort = null;
       let boardCleanup = null;
@@ -603,6 +898,7 @@ export function activateCombinedWorkbench(api, options = {}) {
         Object.defineProperties(boardContext, {
           signal: { value: boardAbort.signal, enumerable: true },
           setTitle: { value: () => {}, enumerable: true },
+          getCurrentUsage: { value: () => activeUsage, enumerable: true },
           onSessionChange: {
             value: (callback) => typeof context.onSessionChange === "function"
               ? context.onSessionChange(callback)
