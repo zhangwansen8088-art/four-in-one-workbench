@@ -2841,3 +2841,387 @@ html[data-theme="dark"] .gtb-toast-action:hover,
     scroll-behavior: auto !important;
   }
 }
+
+/* 0.9.1 — one right-sidebar workbench: usage, council, task board */
+.fi-wb-shell {
+  --fi-wb-bg: var(--cx-page-bg, #ffffff);
+  --fi-wb-fg: var(--cx-page-text, #0f172a);
+  --fi-wb-muted: var(--cx-page-text-muted, #64748b);
+  --fi-wb-surface: rgba(15, 23, 42, 0.035);
+  --fi-wb-surface-strong: rgba(15, 23, 42, 0.06);
+  --fi-wb-border: rgba(15, 23, 42, 0.1);
+  --fi-wb-border-soft: rgba(15, 23, 42, 0.065);
+  --fi-wb-accent: var(--cx-page-accent, #2563eb);
+  --fi-wb-accent-soft: rgba(37, 99, 235, 0.1);
+  --fi-wb-green: #15803d;
+  --fi-wb-danger: #b91c1c;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--fi-wb-fg);
+  background: var(--fi-wb-bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color-scheme: light;
+  container-type: inline-size;
+}
+
+.fi-wb-shell *,
+.fi-wb-shell *::before,
+.fi-wb-shell *::after {
+  box-sizing: border-box;
+}
+
+.fi-wb-shell :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--fi-wb-accent);
+  outline-offset: 2px;
+}
+
+.fi-wb-usage,
+.fi-wb-council,
+.fi-wb-board {
+  min-width: 0;
+}
+
+.fi-wb-usage {
+  flex: 0 0 auto;
+  padding: 13px 15px 11px;
+  border-bottom: 1px solid var(--fi-wb-border);
+  background:
+    linear-gradient(180deg, var(--fi-wb-accent-soft), transparent 72%),
+    var(--fi-wb-bg);
+}
+
+.fi-wb-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.fi-wb-heading-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fi-wb-kicker {
+  color: var(--fi-wb-muted);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.fi-wb-title {
+  margin: 0;
+  color: var(--fi-wb-fg);
+  font-size: 14px;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+}
+
+.fi-wb-quiet-button {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--fi-wb-border);
+  border-radius: 7px;
+  color: var(--fi-wb-fg);
+  background: var(--fi-wb-bg);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.fi-wb-quiet-button:hover {
+  background: var(--fi-wb-surface-strong);
+}
+
+.fi-wb-quiet-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.fi-wb-session {
+  margin: 7px 0 7px;
+  overflow: hidden;
+  color: var(--fi-wb-muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-wb-meter {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--fi-wb-surface-strong);
+  margin-bottom: 9px;
+}
+
+.fi-wb-meter-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fi-wb-accent);
+  transition: width 180ms ease-out;
+}
+
+.fi-wb-shell[data-fi-wb-usage="loading"] .fi-wb-meter-fill {
+  width: 28% !important;
+  animation: fi-wb-loading 1.15s ease-in-out infinite alternate;
+}
+
+@keyframes fi-wb-loading {
+  from { transform: translateX(-35%); opacity: 0.45; }
+  to { transform: translateX(245%); opacity: 1; }
+}
+
+.fi-wb-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.fi-wb-metric {
+  min-width: 0;
+  min-height: 54px;
+  padding: 7px 9px;
+  border: 1px solid var(--fi-wb-border-soft);
+  border-radius: 8px;
+  background: var(--fi-wb-bg);
+  background: color-mix(in srgb, var(--fi-wb-bg) 84%, var(--fi-wb-surface-strong));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.fi-wb-metric-label,
+.fi-wb-metric-note {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fi-wb-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-wb-metric-label {
+  font-size: 10.5px;
+  font-weight: 620;
+}
+
+.fi-wb-metric-value {
+  min-width: 0;
+  color: var(--fi-wb-fg);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.fi-wb-metric-note {
+  font-size: 9.5px;
+}
+
+.fi-wb-status {
+  min-height: 16px;
+  margin: 7px 0 0;
+  overflow: hidden;
+  color: var(--fi-wb-muted);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-wb-shell[data-fi-wb-usage="error"] .fi-wb-status {
+  color: var(--fi-wb-danger);
+}
+
+.fi-wb-shell[data-fi-wb-usage="ready"] .fi-wb-status {
+  color: var(--fi-wb-green);
+}
+
+.fi-wb-council {
+  flex: 0 0 auto;
+  padding: 11px 15px 12px;
+  border-bottom: 1px solid var(--fi-wb-border);
+  background: var(--fi-wb-surface);
+}
+
+.fi-wb-context-line {
+  margin: 6px 0 8px;
+  overflow: hidden;
+  color: var(--fi-wb-muted);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-wb-council-frame {
+  width: 100%;
+  max-width: 760px;
+  height: clamp(210px, 26vh, 270px);
+  min-height: 0;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--fi-wb-border);
+  border-radius: 9px;
+  background: var(--fi-wb-bg);
+}
+
+.fi-wb-council-frame > * {
+  min-height: 0;
+}
+
+.fi-wb-council.is-collapsed {
+  padding-bottom: 11px;
+}
+
+.fi-wb-council.is-collapsed .fi-wb-context-line,
+.fi-wb-council.is-collapsed .fi-wb-council-frame {
+  display: none;
+}
+
+.fi-wb-board {
+  flex: 0 0 560px;
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--fi-wb-bg);
+}
+
+.fi-wb-board-head {
+  flex: 0 0 auto;
+  padding: 9px 15px 7px;
+  border-bottom: 1px solid var(--fi-wb-border-soft);
+}
+
+.fi-wb-board-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fi-wb-board-frame > .gtb-rightbar-root {
+  height: 100%;
+  min-height: 0;
+}
+
+.fi-wb-fallback {
+  margin: 0;
+  padding: 14px;
+  color: var(--fi-wb-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 560px), (max-width: 46rem) {
+  .fi-wb-usage {
+    padding-inline: 12px;
+  }
+
+  .fi-wb-council {
+    padding-inline: 12px;
+  }
+
+  .fi-wb-board-head {
+    padding-inline: 12px;
+  }
+
+  .fi-wb-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 760px) {
+  .fi-wb-council-frame {
+    height: 220px;
+  }
+
+  .fi-wb-board {
+    min-height: 280px;
+  }
+}
+
+html[data-theme="dark"] .fi-wb-shell,
+body[data-theme="dark"] .fi-wb-shell,
+[data-theme="dark"] .fi-wb-shell,
+.dark .fi-wb-shell,
+html[data-ds-dark-theme] .fi-wb-shell,
+body[data-ds-dark-theme] .fi-wb-shell,
+[data-ds-dark-theme] .fi-wb-shell {
+  --fi-wb-bg: var(--cx-page-bg, #0f172a);
+  --fi-wb-fg: var(--cx-page-text, #f1f5f9);
+  --fi-wb-muted: var(--cx-page-text-muted, #94a3b8);
+  --fi-wb-surface: rgba(248, 250, 252, 0.04);
+  --fi-wb-surface-strong: rgba(248, 250, 252, 0.075);
+  --fi-wb-border: rgba(248, 250, 252, 0.12);
+  --fi-wb-border-soft: rgba(248, 250, 252, 0.075);
+  --fi-wb-accent: var(--cx-page-accent, #60a5fa);
+  --fi-wb-accent-soft: rgba(96, 165, 250, 0.12);
+  --fi-wb-green: #86efac;
+  --fi-wb-danger: #fca5a5;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-ds-dark-theme="light"]) .fi-wb-shell {
+    --fi-wb-bg: var(--cx-page-bg, #0f172a);
+    --fi-wb-fg: var(--cx-page-text, #f1f5f9);
+    --fi-wb-muted: var(--cx-page-text-muted, #94a3b8);
+    --fi-wb-surface: rgba(248, 250, 252, 0.04);
+    --fi-wb-surface-strong: rgba(248, 250, 252, 0.075);
+    --fi-wb-border: rgba(248, 250, 252, 0.12);
+    --fi-wb-border-soft: rgba(248, 250, 252, 0.075);
+    --fi-wb-accent: var(--cx-page-accent, #60a5fa);
+    --fi-wb-accent-soft: rgba(96, 165, 250, 0.12);
+    --fi-wb-green: #86efac;
+    --fi-wb-danger: #fca5a5;
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-wb-meter-fill {
+    transition: none;
+  }
+
+  .fi-wb-shell[data-fi-wb-usage="loading"] .fi-wb-meter-fill {
+    animation: none;
+  }
+}
+
+@container (max-width: 420px) {
+  .fi-wb-board-head {
+    display: none;
+  }
+
+  .fi-wb-board {
+    flex: 0 0 700px;
+    min-height: 700px;
+  }
+
+  .fi-wb-council-frame {
+    height: 300px;
+  }
+}
+
+@container (min-width: 560px) {
+  .fi-wb-metric-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

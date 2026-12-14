@@ -1,6 +1,15 @@
 # 四合一工作台 / Four-in-One Workbench
 
-CodexHost `manifestVersion: 2` 插件的 `0.9.0` 版本。页面以**群聊任务看板**为底座，并在 Web/独立 Desktop Shell 的右侧栏接入原版任务看板工作区。
+CodexHost `manifestVersion: 2` 插件的 `0.9.1` 版本。右侧栏收敛为一个**四合一工作台**：顶部会话用量、中部议事厅、底部原群聊任务板。
+
+## 0.9.1 单右栏工作台
+
+- 右栏只注册一个 `four-in-one-workbench` 标签；议事厅和任务板不再各自占一个入口。
+- 顶部从 CodexHost 只读接口读取当前会话用量；看板绑定群聊房间时，聚合该群成员的真实上下文占用、累计 Token、输入/输出和缓存命中。
+- 中部嵌入完整议事厅工作区；任务详情的「议事厅开会」会打开同一标签并带入议题。
+- 底部保留原版群聊任务板的房间切换、从群消息建单、成员忙闲、自动派发、依赖与产物预览。
+- 任务板标题状态不再改写整个组合标签的标题，始终显示「四合一工作台」。
+- 左栏「上下文洞察」主面板仍保留，作为查看完整会话列表和对比详情的入口。
 
 ## 0.9.0 快速会议提速
 
@@ -146,7 +155,7 @@ Classic Desktop 扩展的官方槽位只有 `sidebar.thread-layout`、`sidebar.t
 node tools/build.mjs
 ```
 
-产物写到包外的 `../dist/four-in-one-workbench-0.9.0.zip`。Desktop 从「设置 → 插件」导入，Web 从「插件」工作区导入并启用；开发期可用 localDir，但不要把 `dist/` 放进包目录。
+产物写到包外的 `../dist/four-in-one-workbench-0.9.1.zip`。Desktop 从「设置 → 插件」导入，Web 从「插件」工作区导入并启用；开发期可用 localDir，但不要把 `dist/` 放进包目录。
 
 ## 当前边界
 

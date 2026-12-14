@@ -5,14 +5,14 @@
     "en": "Four-in-One Workbench",
     "zh-CN": "四合一工作台"
   },
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": {
     "en": "A task-centric CodexHost workflow that connects Prompt++, The Althing, Context Insights and the Group Task Board on one page.",
     "zh-CN": "以任务为中心的 CodexHost 工作台，把 Prompt++、议事厅、上下文洞察和群聊任务看板接到同一条任务链上。"
   },
   "details": {
-    "en": "## Current release\n\n`0.9.0` speeds up Quick meetings only.\n\n- Quick panelists are instructed to discuss only: no tools, file reads, commands, web browsing, or writes; replies are capped at 400 words.\n- Quick panelist runs are cancelled after 120 seconds and finish with any available content, so one slow slot cannot hold the whole meeting.\n- Standard and Deep prompt paths are unchanged.\n- The task board and existing data contracts remain.",
-    "zh-CN": "## 当前版本\n\n`0.9.0` 只提速快速会议。\n\n- 快速档席位只允许讨论：禁止调用工具、读文件、跑命令、查网页或写盘；回复限长 400 字。\n- 快速档单次席位超过 120 秒自动取消，并用已有内容收尾，避免一个慢席位拖住全场。\n- 标准和深度档提示词路径保持不变。\n- 任务看板与数据契约保持。"
+    "en": "## Current release\n\n`0.9.1` merges the right-sidebar experience into one workbench.\n\n- Top: current-session usage, or aggregated group-chat member usage when the board is bound to a room.\n- Middle: the full Althing council workspace, including task-prefilled meetings.\n- Bottom: the original group task board with room switching, dispatch, members and artifact preview.\n- Only one right-sidebar entry remains: Four-in-One Workbench.\n- Quick-meeting limits and the 120-second timeout from 0.9.0 remain unchanged.",
+    "zh-CN": "## 当前版本\n\n`0.9.1` 把右侧栏合并成一个四合一工作台。\n\n- 顶部：当前会话用量；看板绑定群聊房间时，显示该群成员的真实聚合用量。\n- 中部：完整议事厅界面，任务带入的议题仍可预填开会。\n- 底部：原群聊任务板的房间切换、派发、成员状态、产物预览等完整功能。\n- 右侧栏只保留一个「四合一工作台」入口。\n- 0.9.0 的快速会议上限与 120 秒超时保持不变。"
   },
   "categories": [
     "workflow",
